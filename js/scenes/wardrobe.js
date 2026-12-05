@@ -17,7 +17,10 @@ window.MP = window.MP || {};
   const tabRect = (i) => ({ x: 4, y: 6 + i * 35, w: 76, h: 30 });
   const doneButton = { x: 4, y: 148, w: 76, h: 26 };
   // Cards on the right: 2 columns, or 3 narrower ones when there are many things
-  const cardRect = (i, n) => (n > 8
+  // (4 columns when there are more than 12)
+  const cardRect = (i, n) => (n > 12
+    ? { x: 193 + (i % 4) * 31.5, y: 5 + Math.floor(i / 4) * 43, w: 30, h: 40 }
+    : n > 8
     ? { x: 196 + (i % 3) * 41, y: 5 + Math.floor(i / 3) * 43, w: 39, h: 40 }
     : { x: 200 + (i % 2) * 60, y: 5 + Math.floor(i / 2) * 43, w: 56, h: 40 });
   const ME = { x: 140, y: 172, scale: 2.5 };   // the big character
@@ -157,7 +160,7 @@ window.MP = window.MP || {};
       ctx.restore();
       const name = itemName(tab, it);
       MP.drawText(ctx, name, cx, r.y + r.h - 8.5, {
-        size: r.w < 50 ? (name.length > 9 ? 0.36 : 0.46) : (name.length > 11 ? 0.46 : 0.58), color: O(), align: 'center',
+        size: r.w < 35 ? (name.length > 9 ? 0.3 : 0.38) : r.w < 50 ? (name.length > 9 ? 0.36 : 0.46) : (name.length > 11 ? 0.46 : 0.58), color: O(), align: 'center',
       });
     },
 

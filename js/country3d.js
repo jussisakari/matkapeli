@@ -26,7 +26,7 @@
 //   spots               { spotName: { at: {x,z} or (scene) => {x,z}, use(scene, S),
 //                         here: true  (use it right away, no walking) } }
 //   hints               [{ x, z, r, say }]   said once when you walk near
-//   enter(scene, S)     reset things when you arrive
+//   enter(scene, S, params)  reset things when you arrive (params.from = where from)
 //   update(scene, S, dt, now)
 window.MP = window.MP || {};
 
@@ -150,7 +150,7 @@ window.MP = window.MP || {};
         S.car.position.set(CAR.at.x, 0, CAR.at.z);
         this.arrive = { t: 0 };
         S.ch.setVisible(false);
-        if (cfg.enter) cfg.enter(this, S);
+        if (cfg.enter) cfg.enter(this, S, params);
         // waking up in the hotel: out of the door, back to the trip
         if (params && params.from === 'hotel' && S.hotel) {
           const d = S.hotel.door;

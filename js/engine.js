@@ -439,6 +439,8 @@ window.MP = window.MP || {};
   MP.heroPose = function () {
     const hp = MP.state.heroPose;
     if (!hp || hp.costume !== MP.state.outfit.costume) return null;
+    // the animal suits' tricks are short: a roll or a waddle, then normal again
+    if ((hp.pose === 'roll' || hp.pose === 'waddle') && MP.time - hp.from > 1.2) return null;
     return hp.pose;
   };
   // How high the flying hero floats (in drawPerson units)
@@ -447,11 +449,17 @@ window.MP = window.MP || {};
   };
   MP.heroTap = function (x, y) {
     const k = MP.heroKind();
-    if (k !== 'iron' && k !== 'spider') return false;
+    if (k !== 'iron' && k !== 'spider' && k !== 'panda' && k !== 'penguin') return false;
     let spot = MP.heroSpot;
     if (typeof spot === 'function') spot = spot();
     if (!spot || Math.abs(x - spot.x) > spot.rx || Math.abs(y - spot.y) > spot.ry) return false;
     const now = MP.heroPose();
+    if (k === 'panda' || k === 'penguin') {
+      // Panda: a somersault. Penguin: waddle waddle!
+      MP.state.heroPose = { costume: MP.state.outfit.costume, pose: k === 'panda' ? 'roll' : 'waddle', from: MP.time };
+      MP.sfx.boing();
+      return true;
+    }
     const order = k === 'iron' ? [null, 'fly'] : [null, 'aim', 'web'];
     const next = order[(order.indexOf(now) + 1) % order.length];
     MP.state.heroPose = next ? { costume: MP.state.outfit.costume, pose: next, from: MP.time } : null;

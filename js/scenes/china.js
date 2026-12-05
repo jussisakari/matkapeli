@@ -6,6 +6,8 @@
 //   the dragon dance: a long dragon with many legs – join in at the tail!;
 //   a dumpling stand: pick a dumpling with chopsticks (it slips and bounces…);
 //   red paper lanterns: let one fly up into the sky; and fireworks!
+//   Kapteeni Kipinä waits by the red gate of the wall: tap him to play LINNAKE
+//   (linnake.js) on top of the wall.
 // Made with the country kit (country3d.js).
 window.MP = window.MP || {};
 
@@ -27,6 +29,7 @@ window.MP = window.MP || {};
   const DUMPLING = { x: 6, z: -6 };
   const LANTERNS = { x: -8, z: -14 };
   const FIREWORKS = { x: 4, z: -28 };
+  const GATE = { x: WALL_X + 6.5, z: -10 };    // Kapteeni Kipinä and the gate to Linnake
   const DRAGON_PATH = (u) => ({ x: Math.sin(u) * 8 - 2, z: -20 + Math.cos(u) * 5 });
 
   MP.LANDSCAPES = MP.LANDSCAPES || {};
@@ -160,6 +163,29 @@ window.MP = window.MP || {};
       W.add(S.bigPanda);
       W.clickable(S.bigPanda, 'wall');
 
+      // --- The red gate in the wall, and Kapteeni Kipinä (the Linnake game) ---
+      const gate = new T.Group();
+      box(0.3, 2.6, 2, '#8a2a1e', 0, 0, 0, gate);
+      for (let i = 0; i < 6; i++) ball(0.08, C.gold, 0.18, 0.5 + (i % 3) * 0.8, -0.5 + Math.floor(i / 3), gate);
+      box(0.4, 0.5, 2.6, C.gold, 0, 2.6, 0, gate);
+      gate.position.set(WALL_X + 1.6, 0, GATE.z);
+      W.add(gate);
+      W.clickable(gate, 'linnake');
+      // the captain is a flat picture (like you), drawn with linnake.js
+      S.hostCanvas = document.createElement('canvas');
+      S.hostCanvas.width = 150; S.hostCanvas.height = 180;
+      S.hostTex = new T.CanvasTexture(S.hostCanvas);
+      S.host = new T.Sprite(new T.SpriteMaterial({ map: S.hostTex, transparent: true }));
+      S.host.scale.set(1.4 * 50 / 42, 1.4 * 60 / 42, 1);
+      S.host.center.set(0.5, 3 / 60);
+      S.host.position.set(GATE.x, 0, GATE.z);
+      W.add(S.host);
+      // an invisible box around him, so he is easy to tap
+      const hostHit = new T.Mesh(new T.BoxGeometry(1.4, 2.2, 1.4), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      hostHit.position.set(GATE.x, 1.1, GATE.z);
+      W.add(hostHit);
+      W.clickable(hostHit, 'linnake');
+
       // --- The bamboo hill with baby pandas ---
       const hill = new T.Mesh(new T.SphereGeometry(7, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), W.mat('#79a84a'));
       hill.scale.y = 0.45;
@@ -266,6 +292,17 @@ window.MP = window.MP || {};
     },
 
     spots: {
+      linnake: {
+        at: () => ({ x: GATE.x + 0.5, z: GATE.z + 2.2 }),
+        use(sc, S) {
+          if (S.linnakeAt) return;
+          sc.say('Kapteeni Kipinä: Hei! Tule pelaamaan LINNAKETTA muurin päällä! Liidetään alas, heitetään vesipalloja ja rakennetaan linnake!', 4);
+          S.linnakeAt = MP.time + 3;
+          sc.frozen = true;
+          sc.target = null;
+          MP.sfx.bling();
+        },
+      },
       wall: {
         at: () => ({ x: WALL_X + 3.2, z: 2 }),
         use(sc, S) {
@@ -280,7 +317,9 @@ window.MP = window.MP || {};
         here: true,
         use(sc, S) {
           S.pandas.forEach((p, i) => { p.rollAt = MP.time + i * 0.3; });
-          sc.say('Pandanpoikaset tekevät kuperkeikan ja kierivät mäkeä alas! Hihii!', 3.5);
+          // in the panda suit the babies think you are a big panda too
+          if (MP.state.outfit.costume === 'panda') sc.say('Pandanpoikaset: Oletko sinäkin panda? Tule kierimään meidän kanssa! Hihii!', 3.5);
+          else sc.say('Pandanpoikaset tekevät kuperkeikan ja kierivät mäkeä alas! Hihii!', 3.5);
           MP.sfx.boing();
         },
       },
@@ -338,12 +377,22 @@ window.MP = window.MP || {};
     },
 
     hints: [
+      { x: GATE.x, z: GATE.z + 2, r: 4, say: 'Kuka tuo on muurin portilla? Napauta häntä!' },
       { x: WALL_X + 3.2, z: 2, r: 4, say: 'Kiinan muuri! Napauta sitä.' },
       { x: HILL.x - 2, z: HILL.z + 6, r: 4.5, say: 'Pandoja bambumäellä! Napauta pandaa.' },
       { x: DUMPLING.x, z: DUMPLING.z + 2, r: 3, say: 'Nyyttikoju! Otetaan nyytti puikoilla.' },
     ],
 
-    enter(sc, S) {
+    enter(sc, S, params) {
+      S.linnakeAt = null;
+      // back from Linnake: out of the gate, no taxi ride
+      if (params && params.from === 'linnake') {
+        sc.p = { x: GATE.x + 0.5, z: GATE.z + 2.2, heading: Math.PI / 2 };
+        sc.camHeading = sc.p.heading;
+        sc.arrive = null;
+        S.ch.setVisible(true);
+        sc.say('Hyvä peli! Kapteeni Kipinä odottaa, jos haluat pelata uudestaan.', 3, 0.5);
+      }
       sc.pandaRide = null;
       sc.dance = null;
       sc.frozen = false;
@@ -353,6 +402,19 @@ window.MP = window.MP || {};
     },
 
     update(sc, S, dt, now) {
+      // --- Kapteeni Kipinä waves; then off to Linnake ---
+      const hc = S.hostCanvas.getContext('2d');
+      hc.setTransform(1, 0, 0, 1, 0, 0);
+      hc.clearRect(0, 0, 150, 180);
+      hc.setTransform(3, 0, 0, 3, 0, 0);
+      MP.drawLinnakeHero(hc, 25, 57, MP.LINNAKE_CAST[0], { wave: true });
+      S.hostTex.needsUpdate = true;
+      if (S.linnakeAt && now > S.linnakeAt) {
+        S.linnakeAt = null;
+        sc.frozen = false;
+        MP.goTo(MP.scenes.linnake);
+      }
+
       // --- The dragon dances round and round ---
       S.dragonU = (S.dragonU || 0) + dt * 0.5;
       S.dragon.forEach((seg, i) => {

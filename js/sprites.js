@@ -112,6 +112,12 @@ MP.CLOTHES = {
     // in the wardrobe only on rainy days (seasons.js)
     { id: 'raincoat', name: 'Sadetakki', weather: 'rain', top: '#ffd23f', legs: '#3f6fb5', boots: '#2e8b57',
       zip: '#2b2340', collar: '#ffe680' },
+    // animal suits: a soft hood with ears (panda) or a beak (penguin) – the face shows.
+    // Tap the middle of the suit: the panda rolls a somersault, the penguin waddles.
+    { id: 'panda',   name: 'Panda',     animal: true, top: '#ffffff', legs: '#1b1b2a', boots: '#1b1b2a',
+      arms: '#1b1b2a', hands: '#1b1b2a', hood: '#ffffff', ears: '#1b1b2a', band: '#1b1b2a' },
+    { id: 'penguin', name: 'Pingviini', animal: true, top: '#26262e', legs: '#26262e', boots: '#ff9f1c',
+      arms: '#26262e', hands: '#26262e', hood: '#26262e', belly: '#ffffff', beak: '#ff9f1c' },
     { id: 'mermaid', name: 'Merenneito',   top: '#b46be0', legs: '#2bb3a3', scales: '#1d7f74',
       fin: '#7fe0c8', shell: '#ffc6e0', starfish: '#ffb347' },
   ],
@@ -304,13 +310,14 @@ MP.findItem = function (slot, id) {
     // Indoors (outfit.shoes === false) we wear socks – no shoes inside in Finland!
     const socks = !suit && outfit.shoes === false;
     const sit = !!opts.sit;             // sitting (legs shorter, lap shows)
-    const hands = kind === 'spider' ? (suit.gloves || suit.top)
+    const hands = suit && suit.hands ? suit.hands : kind === 'spider' ? (suit.gloves || suit.top)
       : (kind === 'iron' || kind === 'panther') ? suit.top : suit && suit.mittens ? suit.mittens : C.skin;
     const shortSleeves = !suit && shirt.sleeves === 'short';
-    const arms = (kind === 'pharaoh' || kind === 'mermaid' || kind === 'swim' || shortSleeves) ? C.skin : top;
+    const arms = suit && suit.arms ? suit.arms : (kind === 'pharaoh' || kind === 'mermaid' || kind === 'swim' || shortSleeves) ? C.skin : top;
     const isGirl = charId === 'girl';
     const hairColor = opts.hair || ch.hair;
-    const showHair = kind !== 'spider' && kind !== 'pharaoh' && kind !== 'iron' && kind !== 'panther';
+    const animal = !!(suit && suit.animal);   // panda or penguin suit with a hood
+    const showHair = kind !== 'spider' && kind !== 'pharaoh' && kind !== 'iron' && kind !== 'panther' && !animal;
     // Tangled morning hair (girl): opts.messy 0..1, or MP.state.hairMessy for the player
     const messy = isGirl && showHair
       ? (opts.messy != null ? +opts.messy : (!opts.hair && st.hairMessy && charId === st.character ? 1 : 0))
@@ -348,6 +355,16 @@ MP.findItem = function (slot, id) {
     c.translate(x, y + (bob - lift) * s);
     c.scale(opts.flip ? -s : s, s);
     if (flying && opts.walking && !opts.back) c.rotate(0.3);   // leaning forward while flying
+    // Animal suit tricks: the panda rolls a somersault, the penguin waddles side to side
+    if (pose === 'roll' && animal) {
+      const hp = opts.hero ? MP.state.heroPose : null;
+      const k = hp ? MP.clamp((MP.time - hp.from) / 1.2, 0, 1) : 0;
+      c.translate(0, -19 - Math.sin(k * Math.PI) * 8);
+      c.rotate(k * Math.PI * 2);
+      c.translate(0, 19);
+    } else if (pose === 'waddle' && animal) {
+      c.rotate(Math.sin(MP.time * 14) * 0.28);
+    }
 
     // Remember where the hero is on the screen (tap the costume for tricks)
     if (opts.hero && c.canvas === MP.canvas && c.getTransform) {
@@ -518,6 +535,15 @@ MP.findItem = function (slot, id) {
 
     // Body / shirt
     rr(c, -6, -23.5, 12, 11, 3.5); fs(c, top);
+    if (animal && !opts.back) {
+      // the penguin's white belly / the panda's black shoulder band
+      c.save();
+      rr(c, -6, -23.5, 12, 11, 3.5); c.clip();
+      if (suit.belly) { c.fillStyle = suit.belly; ellipse(c, 0, -16.5, 4.4, 6.5); c.fill(); }
+      if (suit.band) { c.fillStyle = suit.band; c.fillRect(-7, -24, 14, 3.4); }
+      c.restore();
+      rr(c, -6, -23.5, 12, 11, 3.5); c.stroke();
+    }
     const stripe = !suit && shirt.stripe;
     if (!suit && shirt.print && !opts.back) {
       c.save();
@@ -717,6 +743,11 @@ MP.findItem = function (slot, id) {
       return;
     }
 
+    // Animal hood: round ears (panda) behind a soft hood around the face
+    if (animal) {
+      if (suit.ears) for (const sd of [-1, 1]) { circle(c, sd * 6.8, -39, 3); fs(c, suit.ears); }
+      circle(c, 0, -31.3, 10); fs(c, suit.hood);
+    }
     // Head
     circle(c, 0, -30.5, 7.6); fs(c, C.skin);
     // opts.back: seen from behind – only hair, no face
@@ -727,6 +758,8 @@ MP.findItem = function (slot, id) {
         c.beginPath(); c.arc(0.5, -34, 2.2, 0.3, Math.PI * 1.4); c.stroke();
         messyStrands();
         if (ponytail) drawPonytail(true);
+      } else if (animal) {
+        circle(c, 0, -31, 9.6); fs(c, suit.hood);    // the back of the hood
       } else if (kind === 'pharaoh') {
         striped(c, () => circle(c, 0, -31, 8.6), suit.gold, suit.blue, 1.6);
       }
@@ -797,6 +830,16 @@ MP.findItem = function (slot, id) {
       rr(c, -6.9, -34.6, 13.8, 1.8, 0.9); fs(c, suit.gold);
       ellipse(c, 0, -36.2, 1, 1.4); fs(c, suit.gold);
       c.fillStyle = suit.red; circle(c, 0, -36.4, 0.4); c.fill();
+    }
+
+    if (animal && suit.beak) {
+      // the penguin hood: a little orange beak and two eyes on top
+      c.beginPath(); c.moveTo(-2.2, -38.6); c.lineTo(2.2, -38.6); c.lineTo(0, -36.6); c.closePath(); fs(c, suit.beak);
+      for (const sd of [-1, 1]) { circle(c, sd * 3.6, -39.4, 0.9); c.fillStyle = '#ffffff'; c.fill(); }
+    } else if (animal) {
+      // the panda hood: little black eye patches and a nose on top
+      for (const sd of [-1, 1]) { ellipse(c, sd * 2.4, -39.2, 1.1, 0.7, sd * 0.4); c.fillStyle = suit.ears; c.fill(); }
+      circle(c, 0, -38.2, 0.5); c.fillStyle = suit.ears; c.fill();
     }
 
     // Hair on top of the head

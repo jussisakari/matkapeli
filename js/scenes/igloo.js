@@ -125,7 +125,9 @@ window.MP = window.MP || {};
           if (Math.abs(x - px) < 12 && y > FLOOR - 30 && y < FLOOR + 4) {
             this.quackAt[i] = MP.time;
             MP.sfx.quack();
-            this.say(i ? 'Räpylä sanoo: Kvaak kvaak!' : 'Nokka sanoo: Kvaak!');
+            // in the penguin suit they think you are one of them
+            if (MP.state.outfit.costume === 'penguin') this.say(i ? 'Räpylä sanoo: Kvaak! Sinullakin on nokka! Olet meidän perhettä!' : 'Nokka sanoo: Kvaak? Oletko sinäkin pingviini? Ihana!');
+            else this.say(i ? 'Räpylä sanoo: Kvaak kvaak!' : 'Nokka sanoo: Kvaak!');
           }
         });
         return;
