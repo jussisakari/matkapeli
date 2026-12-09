@@ -1,5 +1,6 @@
-// start.js – the night start screen: choose the girl or the boy, press "Aloita",
-// and the night turns into morning.
+// start.js – the night start screen. First the big "Pelaa" button, then
+// choose the girl or the boy, press "Aloita", and the night turns into morning.
+// The button in the top-left corner goes to the Karkuun! game (karkuun.js).
 window.MP = window.MP || {};
 
 (function () {
@@ -28,6 +29,8 @@ window.MP = window.MP || {};
     boy:  { x: 164, y: 58, w: 56, h: 80 },
   };
   const startButton = { x: 115, y: 145, w: 90, h: 24 };
+  const playButton = { x: 100, y: 92, w: 120, h: 34 };      // the big "Pelaa" button
+  const runButton = { x: 4, y: 4, w: 62, h: 20 };           // Karkuun! (top-left corner)
 
   function skyAt(k) {
     const a = k < 0.5 ? SKY[0] : SKY[1];
@@ -37,8 +40,9 @@ window.MP = window.MP || {};
   }
 
   MP.scenes.start = {
-    enter() {
-      this.mode = 'choose';             // 'choose' or 'sunrise'
+    // params.mode === 'choose': skip the "Pelaa" screen (coming back from Karkuun!)
+    enter(params) {
+      this.mode = params && params.mode === 'choose' ? 'choose' : 'title';   // 'title', 'choose' or 'sunrise'
       this.t = 0;                       // time since the sunrise started
       this.selected = MP.state.character || null;
       this.crowed = false;
@@ -49,6 +53,18 @@ window.MP = window.MP || {};
       if (this.mode === 'sunrise') {
         // Tapping during the sunrise jumps to the end
         this.t = Math.max(this.t, SUNRISE_TIME);
+        return;
+      }
+      if (this.mode === 'title') {
+        if (MP.hit(playButton, x, y)) {
+          MP.sfx.bling();
+          this.mode = 'choose';
+        }
+        return;
+      }
+      if (MP.hit(runButton, x, y)) {
+        MP.sfx.tap();
+        MP.goTo(MP.scenes.karkuunPick);
         return;
       }
       for (const id of ['girl', 'boy']) {
@@ -144,6 +160,18 @@ window.MP = window.MP || {};
       MP.drawText(ctx, 'Matkapeli', W / 2, 6, { size: 2.7, color: '#ffe680', outline: '#2b2340', align: 'center' });
       MP.drawText(ctx, 'Suunnitellut Ella', W / 2, 32, { size: 1.25, color: '#ffb3d9', outline: '#2b2340', align: 'center' });
 
+      // --- The "Pelaa" screen: one big button that gently grows and shrinks ---
+      if (this.mode === 'title') {
+        const k2 = 1 + Math.sin(time * 3) * 0.04;
+        ctx.save();
+        ctx.translate(W / 2, playButton.y + playButton.h / 2);
+        ctx.scale(k2, k2);
+        ctx.translate(-W / 2, -(playButton.y + playButton.h / 2));
+        MP.drawButton(ctx, '▶ Pelaa', playButton, { size: 2 });
+        ctx.restore();
+        return;
+      }
+
       // --- Character cards and the start button (fade out at sunrise) ---
       const uiAlpha = this.mode === 'choose' ? 1 : MP.clamp(1 - this.t * 3, 0, 1);
       if (uiAlpha > 0) {
@@ -170,6 +198,7 @@ window.MP = window.MP || {};
           });
         }
         MP.drawButton(ctx, 'Aloita', startButton, { size: 1.4, disabled: !this.selected });
+        if (this.mode === 'choose') MP.drawButton(ctx, 'Karkuun! »', runButton, { size: 0.75, color: '#ff8a2a', shade: '#b85a10' });
         ctx.restore();
       }
 

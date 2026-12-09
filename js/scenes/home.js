@@ -26,7 +26,7 @@ window.MP = window.MP || {};
   // Where things are (x = middle)
   const POS = {
     // upstairs: child's room 0–320
-    nightstand: 30, window: 52, bed: 70, teddy: 126, panda: 140, elephantToy: 156, ball: 180, poster: 196, rug: 150, wardrobe: 274, standMirror: 302,
+    nightstand: 30, window: 52, bed: 70, teddy: 126, panda: 140, elephantToy: 156, penguinToy: 171, ball: 186, poster: 196, rug: 150, wardrobe: 274, standMirror: 302,
     // upstairs: bathroom 320–640
     toilet: 385, sink: 480, mirror: 480, towel: 560,
     // upstairs: landing 640–960
@@ -53,6 +53,7 @@ window.MP = window.MP || {};
     teddy:      { x: 118, y: 132, w: 15, h: 20 },
     panda:      { x: 133, y: 131, w: 15, h: 21 },
     elephantToy: { x: 148, y: 131, w: 17, h: 21 },
+    penguinToy: { x: 165, y: 133, w: 13, h: 19 },
     poster:     { x: 196, y: 38,  w: 36, h: 46 },
     wardrobe:   { x: 254, y: 92,  w: 40, h: 62, standX: 248 },
     mirror:     { x: 291, y: 74,  w: 22, h: 78, standX: 298 },
@@ -612,9 +613,10 @@ window.MP = window.MP || {};
     { id: 'teddy', name: 'Nalle' },
     { id: 'panda', name: 'Panda' },
     { id: 'elephantToy', name: 'Norsu' },
+    { id: 'penguinToy', name: 'Pingviini' },
     { id: null, name: 'Ei ketään' },
   ];
-  const toyCard = (i) => ({ x: 42 + i * 60, y: 52, w: 56, h: 76 });
+  const toyCard = (i) => ({ x: 38 + i * 49, y: 52, w: 46, h: 76 });
 
   // The child's big window, with the weather outside. On dark winter nights a
   // little Christmas elf (joulutonttu) peeks in now and then: is the child good?
@@ -1033,7 +1035,7 @@ window.MP = window.MP || {};
       this.visit = null;          // toilet visit or putting shoes on: { id, t }
       this.doorOpen = false;
       this.busy = false;          // true while leaving for another scene
-      this.toys = { teddy: 0, panda: 0, elephantToy: 0 };
+      this.toys = { teddy: 0, panda: 0, elephantToy: 0, penguinToy: 0 };
       this.toyPick = null;        // choosing a cuddly toy for the night
       this.notes = [];
       if (evening) {
@@ -1739,12 +1741,17 @@ window.MP = window.MP || {};
       }
 
       if (this.floor === 0) {
-        // Toys: jump and say boing (no walking)
-        for (const toy of ['teddy', 'panda', 'elephantToy']) {
+        // Toys: jump and say boing (no walking).
+        // The panda and the penguin come alive for a playtime (toyplay.js)!
+        for (const toy of ['teddy', 'panda', 'elephantToy', 'penguinToy']) {
           if (toy === 'teddy' && MP.lostNow() && MP.lostNow().item === 'teddy') continue;   // the teddy is lost!
           if (MP.hit(SPOTS[toy], wx, wy)) {
             this.toys[toy] = MP.time;
             MP.sfx.boing();
+            if ((toy === 'panda' || toy === 'penguinToy') && !this.busy) {
+              this.busy = true;
+              setTimeout(() => { this.busy = false; MP.goTo(MP.scenes.toyplay); }, 450);
+            }
             return;
           }
         }
@@ -2044,7 +2051,7 @@ window.MP = window.MP || {};
       });
       MP.draw('bed', ctx, POS.bed, FLOOR);
       if (this.intro) this.drawIntro(ctx);
-      for (const toy of ['teddy', 'panda', 'elephantToy']) {
+      for (const toy of ['teddy', 'panda', 'elephantToy', 'penguinToy']) {
         if (this.intro && this.intro.night && this.intro.night.toy === toy) continue;   // it's in bed
         if (toy === 'teddy' && MP.lostNow() && MP.lostNow().item === 'teddy') continue;  // lost!
         const u = (t - this.toys[toy]) / 0.45;
@@ -2436,7 +2443,7 @@ window.MP = window.MP || {};
           if (toy.id) MP.draw(toy.id, ctx, 0, 0);
           else MP.drawText(ctx, 'z z', 0, -12, { size: 1, color: '#4a78c8', align: 'center' });   // just sleep
           ctx.restore();
-          MP.drawText(ctx, toy.name, r.x + r.w / 2, r.y + 60, { size: 0.9, color: MP.COLORS.outline, align: 'center' });
+          MP.drawText(ctx, toy.name, r.x + r.w / 2, r.y + 60, { size: 0.75, color: MP.COLORS.outline, align: 'center' });
         });
         ctx.restore();
       }

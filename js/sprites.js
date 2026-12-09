@@ -1009,6 +1009,24 @@ MP.findItem = function (slot, id) {
     ellipse(c, 0, -8.9, 0.6, 0.4); c.fill();
   };
 
+  // Cuddly penguin toy: a round black body, a white tummy, an orange beak and feet
+  D.penguinToy = function (c) {
+    const B = '#26262e', Wt = '#fbfbfb', Or = '#ff9f1c';
+    ellipse(c, -2.4, -0.6, 2, 1.2); fs(c, Or);                               // feet
+    ellipse(c, 2.4, -0.6, 2, 1.2); fs(c, Or);
+    ellipse(c, -4.6, -5.6, 1.4, 3, 0.35); fs(c, B);                          // flippers
+    ellipse(c, 4.6, -5.6, 1.4, 3, -0.35); fs(c, B);
+    ellipse(c, 0, -5.6, 4.6, 5.2); fs(c, B);                                 // body
+    ellipse(c, 0, -4.6, 3.2, 3.9); fs(c, Wt);                                // tummy
+    circle(c, 0, -11.4, 3.9); fs(c, B);                                      // head
+    ellipse(c, 0, -10.8, 2.8, 2.4); fs(c, Wt);                               // white face
+    c.fillStyle = C.outline;
+    circle(c, -1.2, -11.5, 0.55); c.fill(); circle(c, 1.2, -11.5, 0.55); c.fill();
+    c.beginPath(); c.moveTo(-1, -10.2); c.lineTo(1, -10.2); c.lineTo(0, -8.9); c.closePath(); fs(c, Or);   // beak
+    c.fillStyle = '#ff9fb8';
+    circle(c, -2.1, -9.8, 0.6); c.fill(); circle(c, 2.1, -9.8, 0.6); c.fill();
+  };
+
   // Window. opts: { skyTop, skyBottom, sun, moon, stars, t, k }
   //   k = how much bigger than the normal window (the outlines stay thin)
   D.window = function (c, o) {
@@ -1646,7 +1664,7 @@ MP.findItem = function (slot, id) {
   // Furniture: (x, y) = middle of the bottom. window: top-left. mirror: middle.
   // Small things (sun, moon, star, sparkle, arrow, rooster, hand, toothbrush,
   // ball) take everything in opts: MP.draw('sun', ctx, 0, 0, { x, y, r }).
-  const POSITIONED = { bed: 1, teddy: 1, panda: 1, elephantToy: 1, window: 1, mirror: 1, sink: 1, toilet: 1, wardrobe: 1, door: 1, poster: 1, house: 1, nightstand: 1, shoeRack: 1 };
+  const POSITIONED = { bed: 1, teddy: 1, panda: 1, elephantToy: 1, penguinToy: 1, window: 1, mirror: 1, sink: 1, toilet: 1, wardrobe: 1, door: 1, poster: 1, house: 1, nightstand: 1, shoeRack: 1 };
   MP.draw = function (name, c, x, y, opts) {
     const fn = D[name];
     if (!fn) throw new Error('No drawing called "' + name + '"');

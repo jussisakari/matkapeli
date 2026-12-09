@@ -410,6 +410,7 @@ window.MP = window.MP || {};
         pet: MP.state.pet || null,
         garden: MP.state.garden || null,
         pantry: MP.state.pantry || null,
+        karkuunHero: MP.state.karkuunHero || null,
       }));
       return true;
     } catch (_) {
@@ -480,6 +481,7 @@ window.MP = window.MP || {};
       if (data.pet && typeof data.pet === 'object') MP.state.pet = data.pet;
       if (Array.isArray(data.garden)) MP.state.garden = data.garden;
       if (data.pantry && typeof data.pantry === 'object') MP.state.pantry = data.pantry;
+      if (typeof data.karkuunHero === 'string') MP.state.karkuunHero = data.karkuunHero;
       return true;
     } catch (_) {
       return false;

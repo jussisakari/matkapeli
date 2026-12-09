@@ -56,6 +56,11 @@
 //   #valokuvakoppi the funny photo booth in the hallway
 //   #yokyla       the sleepover at Mummi and Ukki's
 //   #lemmikkikoulu pet school (tricks) and the pet show
+//   #karkuun     the Karkuun! game: choose your player
+//   #karkuunpeli the Karkuun! game right away (on the Great Wall)
+//   #niitty      the Karkuun! game on the grass field with the Tung-Tungs
+//   #leikki      playtime with the panda and penguin toys
+//   #piirra      the drawing house (Piirustustalo)
 window.MP = window.MP || {};
 
 (function () {
@@ -130,6 +135,11 @@ window.MP = window.MP || {};
     labyrintti:  () => { ready(true); return [MP.scenes.labyrinth]; },
     kirjat:      () => { ready(false); return [MP.scenes.books]; },
     galleria:    () => [MP.scenes.gallery],
+    karkuun:     () => [MP.scenes.karkuunPick],
+    karkuunpeli: () => [MP.scenes.karkuun],
+    niitty:      () => [MP.scenes.karkuun, { field: true }],
+    leikki:      () => { ready(false); return [MP.scenes.toyplay]; },
+    piirra:      () => { ready(true); return [MP.scenes.drawing]; },
   };
 
   const pick = shortcuts[hash] ? shortcuts[hash]() : [MP.scenes.start];

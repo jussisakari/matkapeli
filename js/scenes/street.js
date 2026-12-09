@@ -193,7 +193,17 @@ window.MP = window.MP || {};
 
     house(-12, -4, Math.PI / 2, '#bfe3f2', '#4a78c8', '#ffd23f');
     house(-12, -21, Math.PI / 2, '#ffe0e9', '#9b6bd6', '#4caf50');
-    house(12, -10, -Math.PI / 2, '#fff1c9', '#e07a3a', '#4a78c8');
+    // The drawing house (Piirustustalo, drawing.js): a sign and paint spots on the wall
+    const artHouse = house(12, -10, -Math.PI / 2, '#fff1c9', '#e07a3a', '#4a78c8');
+    const artSign = sign('PIIRUSTUSTALO', 0, 3.35, 2.58, 0, '#ff8fc0', '#ffffff', null, 3.4);
+    S.scene.remove(artSign); artHouse.add(artSign);
+    [['#e04848', -2.6, 0.6], ['#ffd23f', -2.2, 2.9], ['#4caf50', 2.5, 0.5], ['#4a78c8', 2.3, 2.8], ['#9b6bd6', -0.9, 2.55]].forEach(([col, px, py]) => {
+      const dot = new T.Mesh(new T.CircleGeometry(0.28, 14), mat(col));
+      dot.position.set(px, py, 2.53);
+      artHouse.add(dot);
+    });
+    artHouse.traverse((m) => { m.userData.spot = 'drawing'; });
+    S.clickables.push(artHouse);
     house(12, -26, -Math.PI / 2, '#d9f2d0', '#8b5a2b', '#e04848');
     house(-14, -57, 0, '#e8dcf7', '#c0504d', '#3cb371');
     house(13, -66, 0, '#f2d7b0', '#4a78c8', '#ff8fc0');
@@ -386,6 +396,7 @@ window.MP = window.MP || {};
       snowman: { x: -2.6, z: 9.2 },
       sled: { x: -13.8, z: 4.2 },
       icecream: { x: -3.7, z: 0.6 },
+      drawing: { x: 8.3, z: -10 },
     };
 
     // --- Our family car, parked by the street outside the fence (drive.js) ---
@@ -516,13 +527,15 @@ window.MP = window.MP || {};
       const schooled = params && params.from === 'school';
       const drove = params && params.from === 'car';
       const iced = params && params.from === 'icecream';
+      const drew = params && params.from === 'drawing';
       this.p = back ? { x: -30, z: -44.3, heading: Math.PI / 2 }
         : swum ? { x: S.spots.pool.x, z: S.spots.pool.z, heading: 0 }
           : gardened ? { x: S.spots.garden.x, z: S.spots.garden.z, heading: Math.PI / 2 }
             : bussed ? { x: S.spots.busstop.x, z: S.spots.busstop.z, heading: Math.PI }
               : schooled ? { x: S.spots.school.x, z: S.spots.school.z, heading: Math.PI }
                 : drove ? { x: S.spots.car.x, z: S.spots.car.z, heading: 0 }
-                  : iced ? { x: S.spots.icecream.x, z: S.spots.icecream.z, heading: Math.PI / 2 } : { x: START.x, z: START.z, heading: 0 };
+                  : iced ? { x: S.spots.icecream.x, z: S.spots.icecream.z, heading: Math.PI / 2 }
+                    : drew ? { x: S.spots.drawing.x, z: S.spots.drawing.z, heading: Math.PI / 2 } : { x: START.x, z: START.z, heading: 0 };
       // the ice cream truck comes on sunny days (not in winter, not when it rains, not in the evening)
       const sunny = !MP.isSnowy() && !(MP.isRainy && MP.isRainy()) && !MP.state.dusk;
       this.truck = iced ? { mode: 'leave', t: 0 } : sunny && Math.random() < 0.5 ? { mode: 'wait0', t: 0 } : null;
@@ -559,7 +572,8 @@ window.MP = window.MP || {};
       if (swum) S.pet.place(this.p.x + 1.2, this.p.z + 0.6);
       else if (back) { S.pet.place(0, 9); S.pet.happyFrom = MP.time + 0.3; }
       else S.pet.place(this.p.x + 0.8, this.p.z + 1.2);
-      if (iced) this.say('Nam, olipa hyvää jäätelöä! Jäätelöauto jatkaa matkaa. Hei hei!', 3.5, 0.4);
+      if (drew) this.say('Olipa kivaa piirtää! Piirustukset jäivät Piirustustalon seinälle.', 3.5, 0.4);
+      else if (iced) this.say('Nam, olipa hyvää jäätelöä! Jäätelöauto jatkaa matkaa. Hei hei!', 3.5, 0.4);
       else if (drove) this.say('Auto parkkiin! Olipa hauska ajelu – ja auto osasi uida!', 4, 0.4);
       else if (schooled) this.say('Koulupäivä on ohi! Kultainen tähti vihkoon. Mitä tehdään seuraavaksi?', 4, 0.4);
       else if (bussed) this.say('Kotipysäkillä! Bussi 67 jatkaa matkaa. Olipa kiva reissu keskustaan!', 4, 0.4);
@@ -637,6 +651,13 @@ window.MP = window.MP || {};
         MP.sfx.bling();
         this.ride = { t: 0, home: true };          // stops walking while the screen fades
         MP.goTo(MP.scenes.icecream);
+        return;
+      }
+      if (spot === 'drawing') {
+        this.say('Piirustustalo! Mennään piirtämään.', 1.5);
+        MP.sfx.bling();
+        this.ride = { t: 0, home: true };          // stops walking while the screen fades
+        MP.goTo(MP.scenes.drawing);
         return;
       }
       if (spot === 'garden') {
