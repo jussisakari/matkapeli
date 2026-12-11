@@ -61,6 +61,7 @@
 //   #niitty      the Karkuun! game on the grass field with the Tung-Tungs
 //   #leikki      playtime with the panda and penguin toys
 //   #piirra      the drawing house (Piirustustalo)
+//   #varita      the coloring pages in the drawing house
 window.MP = window.MP || {};
 
 (function () {
@@ -140,6 +141,7 @@ window.MP = window.MP || {};
     niitty:      () => [MP.scenes.karkuun, { field: true }],
     leikki:      () => { ready(false); return [MP.scenes.toyplay]; },
     piirra:      () => { ready(true); return [MP.scenes.drawing]; },
+    varita:      () => { ready(true); return [MP.scenes.drawing, { pick: true }]; },
   };
 
   const pick = shortcuts[hash] ? shortcuts[hash]() : [MP.scenes.start];
